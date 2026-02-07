@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 🌹</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root { --rose: #d00000; --pink: #ff4d6d; }
+        
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            overflow: hidden; font-family: 'Quicksand', sans-serif; 
+            background-color: #000; /* Black background for the split-screen look */
+        }
+
+        /* Front Page - Tree on centre (60%), rest is black */
+        #page1 {
+            background: url('download (1).jpg') no-repeat;
+            background-size: 75% 100%; 
+            background-position: center;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Falling Blossoms */
+        .leaf {
+            position: absolute;
+            width: 20px; height: 35px;
+            background-image: url('download (1).jpg');
+            background-size: cover;
+            z-index: 1; pointer-events: none;
+            animation: fall linear infinite;
+            border-radius: 50% 0 50% 0;
+            opacity: 0.8;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .card { 
+            background: rgba(255, 255, 255, 0.9); 
+            padding: 40px; border-radius: 30px; 
+            border: 4px solid var(--pink); 
+            text-align: center; 
+            box-shadow: 0 0 40px rgba(255, 77, 109, 0.3);
+            width: 90%; max-width: 380px;
+            z-index: 10;
+        }
+        
+        h1 { font-family: 'Dancing Script', cursive; color: var(--rose); font-size: 2.5rem; margin-bottom: 30px; }
+
+        .btn-wrap { display: flex; justify-content: center; align-items: center; gap: 20px; min-height: 60px; position: relative; }
+
+        button { padding: 12px 35px; border-radius: 50px; border: none; cursor: pointer; font-weight: bold; font-size: 1.1rem; }
+        #yesBtn { background: var(--pink); color: white; z-index: 100; }
+        #noBtn { background: #adb5bd; color: white; z-index: 99; transition: 0.1s ease-out; }
+
+        /* Success Page - Image fitted exactly to show the whole photo */
+        #pageSuccess {
+            display: none; height: 100vh; width: 100vw;
+            background-color: #000; /* Black background to fill gaps */
+            background-image: url('bhutki.jpeg.jpeg');
+            background-size: contain; /* FIXED: Shows the whole image without cutting faces */
+            background-repeat: no-repeat;
+            background-position: center;
+            flex-direction: column; 
+            justify-content: flex-end; /* Moves note to bottom so it doesn't cover faces */
+            align-items: center;
+            padding-bottom: 50px;
+        }
+
+        .love-note { 
+            background: rgba(255, 255, 255, 0.9); padding: 25px; 
+            border-radius: 20px; border-left: 8px solid var(--rose); 
+            max-width: 400px; text-align: left; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            margin: 20px;
+        }
+
+        #threatOverlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.95); z-index: 1000; 
+            display: none; flex-direction: column; justify-content: center; 
+            align-items: center; color: white; text-align: center;
+        }
+        #threatImg { width: 280px; border-radius: 20px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <audio id="loveSong" loop preload="auto">
+        <source src="music.mp3.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="page1">
+        <div class="card">
+            <h1>Will you be my Valentine? 🌹</h1>
+            <div class="btn-wrap">
+                <button id="yesBtn" onclick="celebrate()">Yes</button>
+                <button id="noBtn" onmouseover="dodge()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="threatOverlay">
+        <img src="1000250588.png.jpeg" id="threatImg">
+        <h1>Are you messing with me? 🔫</h1>
+        <button onclick="celebrate()" style="background: var(--pink); color: white; padding: 10px 30px; border-radius: 20px; border:none; cursor:pointer;">Okay, YES! ❤️</button>
+    </div>
+
+    <div id="pageSuccess">
+        <div class="love-note">
+            <h1 style="margin-top:0;">You're Mine! ❤️</h1>
+            <p>"To my beautiful Bhutki, you are the melody in my life. Every moment with you is precious. <em>Pal pal dil ke paas tum rehti ho...</em>"</p>
+            <p><strong>Happy Valentine's Day!</strong></p>
+        </div>
+    </div>
+
+    <script>
+        let noCount = 0;
+        const noBtn = document.getElementById('noBtn');
+        const song = document.getElementById('loveSong');
+
+        function createLeaf() {
+            const leaf = document.createElement('div');
+            leaf.className = 'leaf';
+            leaf.style.left = Math.random() * 100 + 'vw';
+            leaf.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(leaf);
+            setTimeout(() => leaf.remove(), 5000);
+        }
+        setInterval(createLeaf, 300);
+
+        function dodge() {
+            noCount++;
+            if(noBtn.style.position !== 'fixed') { noBtn.style.position = 'fixed'; }
+            if (noCount >= 5) {
+                document.getElementById('threatOverlay').style.display = 'flex';
+                return;
+            }
+            // Logic to keep button within the center 60% of screen
+            const x = Math.random() * (window.innerWidth * 0.6) + (window.innerWidth * 0.2);
+            const y = Math.random() * (window.innerHeight * 0.6) + (window.innerHeight * 0.2);
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        }
+
+        function celebrate() {
+            song.play().catch(e => console.log("Song requires click to play."));
+            document.getElementById('page1').style.display = 'none';
+            document.getElementById('threatOverlay').style.display = 'none';
+            document.getElementById('pageSuccess').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
